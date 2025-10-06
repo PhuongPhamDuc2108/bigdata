@@ -1,0 +1,31 @@
+customer_id,first_name,last_name,email,city,country
+CG-3525,Claire,Gute,claire.gute@example.com,Henderson,United States
+DV-6840,Darrin,Van Huff,darrin.vanhuff@example.com,Los Angeles,United States
+SO-20335,Sean,O'Donnell,sean.odonnell@example.com,Fort Lauderdale,United States
+BH-11710,Brosina,Hoffman,brosina.hoffman@example.com,Los Angeles,United States
+AA-10480,Andrew,Allen,andrew.allen@example.com,Concord,United States
+IM-15070,Irene,Maddox,irene.maddox@example.com,Seattle,United States
+HP-14815,Harold,Paige,harold.paige@example.com,Fort Worth,United States
+LS-17230,Lycoris,Saunders,lycoris.saunders@example.com,Seattle,United States
+PK-19075,Pete,Kriz,pete.kriz@example.com,Madison,United States
+AG-10270,Alejandro,Grove,alejandro.grove@example.com,West Jordan,United States
+ZD-21925,Zuschuss,Donatelli,zuschuss.donatelli@example.com,San Francisco,United States
+KB-16585,Ken,Black,ken.black@example.com,Fremont,United States
+SF-20065,Sandra,Flanagan,sandra.flanagan@example.com,Philadelphia,United States
+EB-13870,Emily,Burns,emily.burns@example.com,Orem,United States
+GH-14485,Gene,Hicks,gene.hicks@example.com,Richardson,United States
+NW-18400,Nicole,Williams,nicole.williams@example.com,Houston,United States
+JM-15265,Janet,Martin,janet.martin@example.com,New York City,United States
+SC-20095,Sanjit,Chand,sanjit.chand@example.com,Chicago,United States
+EM-14140,Eugene,Moren,eugene.moren@example.com,Portland,United States
+TS-21370,Todd,Sumrall,todd.sumrall@example.com,Denver,United States
+SC-20380,Shahid,Collister,shahid.collister@example.com,Boston,United States
+TC-21295,Toby,Carlson,toby.carlson@example.com,Phoenix,United States
+KH-16510,Keith,Herrera,keith.herrera@example.com,San Antonio,United States
+PS-18970,Paul,Stevenson,paul.stevenson@example.com,Dallas,United States
+JH-15985,Joseph,Holt,joseph.holt@example.com,San Diego,United States
+AR-10840,Adrian,Rosales,adrian.rosales@example.com,San Jose,United States
+PO-18850,Patrick,O'Donnell,patrick.odonnell@example.com,Austin,United States
+BE-11335,Becky,Martin,becky.martin@example.com,Jacksonville,United States
+ML-17395,Marina,Lester,marina.lester@example.com,Indianapolis,United States
+CC-12370,Christopher,Conant,christopher.conant@example.com,Columbus,United States
