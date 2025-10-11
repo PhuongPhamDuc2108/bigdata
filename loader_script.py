@@ -1,67 +1,70 @@
 # loader_script.py
-
 import redis
 import pandas as pd
-import sys
+import time
 
-# --- Các hằng số cấu hình ---
-REDIS_SERVER_HOST = 'localhost'
-REDIS_SERVER_PORT = 6379
-DATA_SOURCE_FILE = 'customer_data.csv'
+# --- CẤU HÌNH ---
+REDIS_HOST = 'localhost'
+REDIS_PORT = 6379
+CSV_FILE_PATH = 'netflix_titles.csv'  # Tên file CSV của bạn
+KEY_PREFIX = 'netflix:'  # Tiền tố mới cho key
+ID_COLUMN = 'show_id'  # Cột dùng làm ID duy nhất
 
-def migrate_csv_to_redis():
-    """
-    Kịch bản này thực hiện việc đọc dữ liệu từ tệp CSV
-    và ghi vào cơ sở dữ liệu Redis dưới dạng các Hash.
-    """
-    print("--- Bắt đầu quy trình nạp dữ liệu ---")
-    
-    # Bước 1: Kết nối đến Redis
-    print(f"Đang thiết lập kết nối tới Redis tại {REDIS_SERVER_HOST}:{REDIS_SERVER_PORT}...")
-    try:
-        redis_client = redis.Redis(
-            host=REDIS_SERVER_HOST, 
-            port=REDIS_SERVER_PORT, 
-            db=0, 
-            charset="utf-8", 
-            decode_responses=True
-        )
-        redis_client.ping()
-        print("Kết nối Redis thành công!")
-    except redis.exceptions.ConnectionError as err:
-        print(f"Lỗi kết nối Redis: {err}", file=sys.stderr)
-        return
+# --- KẾT NỐI TỚI REDIS ---
+print("Connecting to Redis...")
+try:
+    r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, db=0, decode_responses=True)
+    r.ping()
+    print("Successfully connected to Redis.")
+except Exception as e:
+    print(f"Could not connect to Redis. Error: {e}")
+    exit()
 
-    # Bước 2: Đọc dữ liệu từ tệp CSV
-    print(f"Đang đọc tệp nguồn: {DATA_SOURCE_FILE}...")
-    try:
-        dataframe = pd.read_csv(DATA_SOURCE_FILE)
-        record_count = len(dataframe)
-        print(f"Đọc tệp thành công, tìm thấy {record_count} bản ghi.")
-    except FileNotFoundError:
-        print(f"Không tìm thấy tệp: {DATA_SOURCE_FILE}", file=sys.stderr)
-        return
-    except Exception as e:
-        print(f"Đã xảy ra lỗi khi đọc tệp CSV: {e}", file=sys.stderr)
-        return
+# --- BẮT ĐẦU IMPORT ---
+print(f"Reading data from {CSV_FILE_PATH}...")
+start_time = time.time()
+total_rows_processed = 0
 
-    # Bước 3: Lặp qua dữ liệu và ghi vào Redis
-    print("Bắt đầu ghi dữ liệu vào Redis. Vui lòng chờ...")
-    records_processed = 0
-    for _, row in dataframe.iterrows():
-        customer_id = row.get('customer_id')
-        if not customer_id:
-            continue
-            
-        key = f"customer:{customer_id}"
-        data_mapping = row.to_dict()
-        
-        redis_client.hset(key, mapping=data_mapping)
-        records_processed += 1
-        print(f"  -> Đã xử lý bản ghi {records_processed}/{record_count} với key: {key}")
+try:
+    # Đọc file CSV, giữ các giá trị NaN dưới dạng chuỗi rỗng thay vì đối tượng NaN
+    df = pd.read_csv(CSV_FILE_PATH).fillna('')
 
-    print("\n--- Quy trình hoàn tất ---")
-    print(f"Đã nạp thành công {records_processed} bản ghi vào Redis.")
+    # Bắt đầu một pipeline để tăng tốc độ import
+    pipe = r.pipeline()
 
-if __name__ == "__main__":
-    migrate_csv_to_redis()
+    print("Starting to load data into Redis...")
+    for index, row in df.iterrows():
+        # Lấy giá trị từ cột show_id
+        unique_id = row[ID_COLUMN]
+
+        # Tạo key cho Redis, ví dụ: "netflix:s1", "netflix:s2"
+        redis_key = f"{KEY_PREFIX}{unique_id}"
+
+        # Chuyển đổi toàn bộ dòng thành dictionary, đảm bảo tất cả giá trị là string
+        record_map = {str(k): str(v) for k, v in row.to_dict().items()}
+
+        # Thêm lệnh HSET vào pipeline
+        pipe.hset(redis_key, mapping=record_map)
+
+        total_rows_processed += 1
+
+        # Để tránh pipeline quá lớn, thực thi sau mỗi 1000 lệnh
+        if total_rows_processed % 1000 == 0:
+            pipe.execute()
+            print(f"  -> Imported {total_rows_processed} records...")
+            # Bắt đầu pipeline mới
+            pipe = r.pipeline()
+
+    # Thực thi các lệnh còn lại trong pipeline
+    pipe.execute()
+
+    end_time = time.time()
+    print("\n🎉 Data loading complete!")
+    print(f"Loaded {total_rows_processed} records in {end_time - start_time:.2f} seconds.")
+
+except FileNotFoundError:
+    print(f"Error: The file {CSV_FILE_PATH} was not found.")
+except KeyError:
+    print(f"Error: Column '{ID_COLUMN}' not found in the CSV file. Please check the ID_COLUMN variable.")
+except Exception as e:
+    print(f"An error occurred during data loading: {e}")
